@@ -29,17 +29,15 @@ public class WallOcclusionFader : MonoBehaviour
     {
         cam = GetComponent<Camera>();
 
-        // Collect all wall objects and switch their per-instance material to
-        // Fade mode once so we can control alpha freely at runtime.
+        // Collect all walls and obstacles, switching each per-instance material
+        // to Fade mode once so we can control alpha freely at runtime.
         foreach (var go in FindObjectsOfType<GameObject>())
         {
-            if (go.name != "Wall") continue;
+            if (go.name != "Wall" && go.name != "Obstacle") continue;
             var r = go.GetComponent<Renderer>();
             var c = go.GetComponent<Collider>();
             if (r == null || c == null) continue;
 
-            // Each wall already has a unique material instance from LevelGenerator,
-            // so modifying it here only affects that one wall.
             EnableFadeMode(r.material);
 
             Color col = r.material.color;
@@ -66,8 +64,11 @@ public class WallOcclusionFader : MonoBehaviour
         var hits      = Physics.RaycastAll(from, dir / dist, dist);
         var occluding = new HashSet<Collider>();
         foreach (var h in hits)
-            if (h.collider.gameObject.name == "Wall")
+        {
+            string n = h.collider.gameObject.name;
+            if (n == "Wall" || n == "Obstacle")
                 occluding.Add(h.collider);
+        }
 
         // Smoothly lerp each wall's alpha toward the desired value.
         foreach (var w in walls)
