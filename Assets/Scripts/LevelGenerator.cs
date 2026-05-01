@@ -553,6 +553,9 @@ public class LevelGenerator : MonoBehaviour
 
         camGO.transform.position = target.position + cc.offset;
         camGO.transform.LookAt(target.position + Vector3.up);
+
+        var fader  = camGO.AddComponent<WallOcclusionFader>();
+        fader.player = target;
     }
 
     // ── Utilities ──────────────────────────────────────────────────────────
